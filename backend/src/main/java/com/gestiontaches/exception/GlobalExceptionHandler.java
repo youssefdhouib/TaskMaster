@@ -13,9 +13,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Centralized Exception Handler
+ * 
+ * Intercepts various exceptions thrown across the application and converts them 
+ * into a standardized JSON error format.
+ * This ensures that the frontend always receives predictable error responses
+ * (timestamp, status, message, etc.) regardless of where the error occurred.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Handles cases where a requested record (Task, Category, User) does not exist.
+     */
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorDetails> handleResourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
         ErrorDetails errorDetails = new ErrorDetails(

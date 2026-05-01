@@ -3,6 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
 import { CheckSquare, LogOut, User, LayoutDashboard, ListTodo, Tags } from 'lucide-react';
 
+/**
+ * Main Navigation Bar Component
+ * 
+ * Provides the top navigation layout for the application.
+ * - Displays the logo and branding.
+ * - Shows dynamic links based on user authentication status (Dashboard, Tasks, Categories).
+ * - Handles user logout and display of the user's name.
+ */
 const Navbar = () => {
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();

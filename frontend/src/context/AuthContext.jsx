@@ -3,6 +3,14 @@ import authService from '../services/auth.service';
 
 export const AuthContext = createContext();
 
+/**
+ * Authentication Context Provider
+ * 
+ * Manages the global security state of the application.
+ * - Synchronizes the authenticated user state with LocalStorage.
+ * - Provides login, logout, and registration methods to all child components.
+ * - Ensures that protected routes only render when the user identity is confirmed.
+ */
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);

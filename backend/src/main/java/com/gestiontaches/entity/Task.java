@@ -11,6 +11,14 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * Task Entity
+ * 
+ * Represents a single work item in the system.
+ * - Linked to a specific User (ownership).
+ * - Categorized under a Category (organization).
+ * - Tracks status (TODO, IN_PROGRESS, DONE) and priority.
+ */
 @Entity
 @Table(name = "tasks")
 @Data

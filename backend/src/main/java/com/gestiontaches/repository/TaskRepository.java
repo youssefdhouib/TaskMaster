@@ -8,6 +8,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * Task Data Access Object
+ * 
+ * Defines the database contract for Task entities.
+ * Includes custom query methods to filter, sort, and search tasks
+ * specifically for a given user (identified by utilisateurId).
+ */
 @Repository
 public interface TaskRepository extends JpaRepository<Task, Long> {
     List<Task> findByUtilisateurId(Long utilisateurId);

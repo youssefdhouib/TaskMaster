@@ -16,6 +16,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Authentication Service
+ * 
+ * Contains the core business logic for user lifecycle events.
+ * This service handles password encryption, user persistence, and 
+ * coordinates with Spring Security to validate credentials and issue JWTs.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -25,6 +32,10 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
+    /**
+     * Registers a new user in the system.
+     * Encrypts the password before saving and automatically logs the user in.
+     */
     @Transactional
     public AuthResponse register(RegisterRequest registerRequest) {
         if (userRepository.existsByEmail(registerRequest.getEmail())) {
@@ -47,6 +58,10 @@ public class AuthService {
         return authenticateAndGenerateToken(authRequest.getEmail(), authRequest.getMotDePasse());
     }
 
+    /**
+     * Helper method to authenticate credentials with Spring Security 
+     * and generate a response containing the JWT and user profile.
+     */
     private AuthResponse authenticateAndGenerateToken(String email, String password) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(email, password));

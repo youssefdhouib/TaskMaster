@@ -21,6 +21,16 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Global Security Configuration
+ * 
+ * Defines the security posture of the application:
+ * - Configures CORS to allow the React frontend to communicate with the API.
+ * - Disables CSRF (not needed for stateless JWT-based authentication).
+ * - Sets the session management to STATELESS.
+ * - Defines public vs protected endpoints (Auth endpoints are public).
+ * - Plumbs in the JWT filter and the custom authentication provider.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableGlobalMethodSecurity(prePostEnabled = true)
@@ -30,6 +40,9 @@ public class SecurityConfig {
     private final UserDetailsServiceImpl userDetailsService;
     private final JwtAuthenticationFilter jwtAuthFilter;
 
+    /**
+     * Configures the provider that connects Spring Security to our User database.
+     */
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
@@ -38,16 +51,25 @@ public class SecurityConfig {
         return authProvider;
     }
 
+    /**
+     * Exposes the AuthenticationManager for use in AuthService.
+     */
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
     }
 
+    /**
+     * Standard encoder for hashing passwords.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * The main security filter chain defining access rules and middleware.
+     */
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.cors().and().csrf().disable()

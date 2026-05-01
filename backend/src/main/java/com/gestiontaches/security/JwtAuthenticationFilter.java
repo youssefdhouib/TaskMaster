@@ -18,6 +18,18 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * JWT Authentication Filter
+ * 
+ * This class acts as a security interceptor for every incoming HTTP request.
+ * Its primary responsibility is to:
+ * 1. Extract the JWT token from the "Authorization" header.
+ * 2. Validate the token using JwtUtil.
+ * 3. Load user details and set the authentication context if the token is valid.
+ * 
+ * By extending OncePerRequestFilter, we ensure that this logic is executed 
+ * exactly once per request.
+ */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
@@ -28,6 +40,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
 
+    /**
+     * Core filtering logic that processes the request to establish user identity.
+     */
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain)
             throws ServletException, IOException {
@@ -50,6 +65,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 
+    /**
+     * Extracts the Bearer token from the Authorization header.
+     * Returns the token string without the "Bearer " prefix.
+     */
     private String parseJwt(HttpServletRequest request) {
         String headerAuth = request.getHeader("Authorization");
 

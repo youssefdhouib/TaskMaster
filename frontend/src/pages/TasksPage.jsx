@@ -7,6 +7,15 @@ import { fr } from 'date-fns/locale';
 import { toast } from 'react-toastify';
 import { Plus, Edit, Trash2, Calendar, Tag, CheckCircle2, Clock, AlertCircle, ListTodo } from 'lucide-react';
 
+/**
+ * Tasks Management Page
+ * 
+ * The central workspace where users can:
+ * - View a paginated/filtered list of all their tasks.
+ * - Filter tasks by workflow status (TODO, DONE, etc.) or Category.
+ * - Search for specific tasks by title.
+ * - Perform inline status updates or trigger task deletion.
+ */
 const TasksPage = () => {
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);

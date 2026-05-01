@@ -5,6 +5,14 @@ import { AuthContext } from '../context/AuthContext';
 import { CheckCircle2, Clock, ListTodo, Plus, TrendingUp } from 'lucide-react';
 import { toast } from 'react-toastify';
 
+/**
+ * Dashboard Page
+ * 
+ * Provides a high-level overview of the user's productivity.
+ * - Fetches aggregated statistics from the backend on load.
+ * - Displays summary cards for total, pending, and completed tasks.
+ * - Visualizes progress with a dynamic progress bar.
+ */
 const DashboardPage = () => {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);

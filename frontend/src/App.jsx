@@ -20,6 +20,14 @@ const ProtectedRoute = ({ children }) => {
   return children;
 };
 
+/**
+ * Application Entry Point & Router
+ * 
+ * This component sets up the primary layout and navigation logic of the application.
+ * - Wraps the app in AuthProvider for global state management.
+ * - Defines public routes (Home, Login, Register).
+ * - Enforces ProtectedRoute logic to prevent unauthorized access to the Dashboard and Tasks.
+ */
 function App() {
   return (
     <AuthProvider>

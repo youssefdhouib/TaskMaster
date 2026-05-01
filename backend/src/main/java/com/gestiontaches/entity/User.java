@@ -9,6 +9,13 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * User Entity
+ * 
+ * Represents an account in the system.
+ * This class stores profile information and maintains a collection of 
+ * tasks owned by the user.
+ */
 @Entity
 @Table(name = "users")
 @Data

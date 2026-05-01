@@ -20,6 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * Task Management Service
+ * 
+ * Orchestrates all business operations related to tasks.
+ * Key responsibilities include:
+ * - Enforcing security by verifying task ownership (users can only access their own tasks).
+ * - Coordinating between Task, Category, and User entities.
+ * - Mapping between internal database Entities and external Data Transfer Objects (DTOs).
+ * - Providing statistical data for the user dashboard.
+ */
 @Service
 @RequiredArgsConstructor
 public class TaskService {
@@ -28,12 +38,18 @@ public class TaskService {
     private final CategoryService categoryService;
     private final UserRepository userRepository;
 
+    /**
+     * Identifies the currently authenticated user from the Security Context.
+     */
     private User getCurrentUser() {
         UserDetailsImpl userDetails = (UserDetailsImpl) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return userRepository.findById(userDetails.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé"));
     }
 
+    /**
+     * Lists all tasks for the active user.
+     */
     @Transactional(readOnly = true)
     public List<TaskDTO> getAllTasks() {
         User user = getCurrentUser();
@@ -42,12 +58,18 @@ public class TaskService {
                 .collect(Collectors.toList());
     }
 
+    /**
+     * Retrieves a single task and ensures the requester owns it.
+     */
     @Transactional(readOnly = true)
     public TaskDTO getTaskById(Long id) {
         Task task = getTaskEntityAndVerifyOwnership(id);
         return mapToDTO(task);
     }
 
+    /**
+     * Saves a new task after validating the existence of the specified category.
+     */
     @Transactional
     public TaskDTO createTask(TaskRequest request) {
         User user = getCurrentUser();
@@ -67,6 +89,9 @@ public class TaskService {
         return mapToDTO(task);
     }
 
+    /**
+     * Modifies an existing task's fields.
+     */
     @Transactional
     public TaskDTO updateTask(Long id, TaskRequest request) {
         Task task = getTaskEntityAndVerifyOwnership(id);
@@ -83,6 +108,9 @@ public class TaskService {
         return mapToDTO(task);
     }
 
+    /**
+     * Updates only the workflow status of a task.
+     */
     @Transactional
     public TaskDTO changeTaskStatus(Long id, TaskStatus status) {
         Task task = getTaskEntityAndVerifyOwnership(id);
@@ -91,52 +119,18 @@ public class TaskService {
         return mapToDTO(task);
     }
 
+    /**
+     * Removes a task from the database.
+     */
     @Transactional
     public void deleteTask(Long id) {
         Task task = getTaskEntityAndVerifyOwnership(id);
         taskRepository.delete(task);
     }
 
-    @Transactional(readOnly = true)
-    public List<TaskDTO> getTasksByStatus(TaskStatus status) {
-        User user = getCurrentUser();
-        return taskRepository.findByUtilisateurIdAndStatut(user.getId(), status).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TaskDTO> getTasksByCategory(Long categoryId) {
-        User user = getCurrentUser();
-        return taskRepository.findByUtilisateurIdAndCategorieId(user.getId(), categoryId).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TaskDTO> getTasksOrderedByPriority() {
-        User user = getCurrentUser();
-        return taskRepository.findByUtilisateurIdOrderByPrioriteDesc(user.getId()).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TaskDTO> getTasksOrderedByDueDate() {
-        User user = getCurrentUser();
-        return taskRepository.findByUtilisateurIdOrderByDateLimiteAsc(user.getId()).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TaskDTO> searchTasksByTitle(String title) {
-        User user = getCurrentUser();
-        return taskRepository.findByUtilisateurIdAndTitreContainingIgnoreCase(user.getId(), title).stream()
-                .map(this::mapToDTO)
-                .collect(Collectors.toList());
-    }
-
+    /**
+     * Calculates performance metrics for the dashboard view.
+     */
     @Transactional(readOnly = true)
     public DashboardStatsDTO getDashboardStats() {
         User user = getCurrentUser();
@@ -155,6 +149,9 @@ public class TaskService {
                 .build();
     }
 
+    /**
+     * Security check: Verifies that the task exists AND belongs to the current user.
+     */
     private Task getTaskEntityAndVerifyOwnership(Long id) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Tâche non trouvée avec l'id : " + id));
@@ -167,6 +164,9 @@ public class TaskService {
         return task;
     }
 
+    /**
+     * Converts a database Entity into a DTO for API responses.
+     */
     private TaskDTO mapToDTO(Task task) {
         return TaskDTO.builder()
                 .id(task.getId())
